@@ -1,5 +1,7 @@
 # vaartix
 
+[![PyPI](https://img.shields.io/pypi/v/vaartix)](https://pypi.org/project/vaartix/) [![CI](https://github.com/vaartix-mail/vaartix-python/actions/workflows/ci.yml/badge.svg)](https://github.com/vaartix-mail/vaartix-python/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Official Python SDK for [Vaartix](https://vaartix.com), the email API for Indian developers.
 
 > Create a free account at [app.vaartix.com](https://app.vaartix.com): 5,000 emails a month on the free plan.
