@@ -1,6 +1,6 @@
 # vaartix
 
-[![PyPI](https://img.shields.io/pypi/v/vaartix)](https://pypi.org/project/vaartix/) [![CI](https://github.com/vaartix-mail/vaartix-python/actions/workflows/ci.yml/badge.svg)](https://github.com/vaartix-mail/vaartix-python/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/vaartix)](https://pypi.org/project/vaartix/) [![CI](https://github.com/vaartix-mail/vaartix-python/actions/workflows/ci.yml/badge.svg)](https://github.com/vaartix-mail/vaartix-python/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/vaartix-mail/vaartix-python/blob/main/LICENSE)
 
 Official Python SDK for [Vaartix](https://vaartix.com), the email API for Indian developers.
 
