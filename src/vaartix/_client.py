@@ -5,10 +5,12 @@ import os
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from datetime import date, datetime, timezone
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from ._errors import VaartixError
 from ._types import (
+    EmailTraffic,
     SendEmailParams,
     SendEmailResponse,
     Webhook,
@@ -51,6 +53,25 @@ def _urllib_transport(
             return response.status, response.read()
     except urllib.error.HTTPError as err:
         return err.code, err.read()
+
+
+def _time_param(value: Union[str, date, datetime, None]) -> Optional[str]:
+    """``since``/``until`` as the API takes them: strings are sent as given, a ``date`` as
+    ``YYYY-MM-DD`` and an aware ``datetime`` in UTC with ``Z``."""
+    if isinstance(value, datetime):
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError(
+                "since/until datetimes need a time zone, for example "
+                "datetime(2026, 11, 1, tzinfo=timezone.utc)"
+            )
+        utc = value.astimezone(timezone.utc)
+        text = utc.strftime("%Y-%m-%dT%H:%M:%S")
+        if utc.microsecond:
+            text += f".{utc.microsecond // 1000:03d}"
+        return text + "Z"
+    if isinstance(value, date):
+        return value.isoformat()
+    return value
 
 
 def _trim_trailing_slashes(url: str) -> str:
@@ -174,10 +195,24 @@ class Emails:
         search: Optional[str] = None,
         days: Optional[int] = None,
         api_key_id: Optional[str] = None,
+        tag: Optional[str] = None,
+        domain_id: Optional[str] = None,
+        since: Union[str, date, datetime, None] = None,
+        until: Union[str, date, datetime, None] = None,
+        traffic: Optional[EmailTraffic] = None,
     ) -> Dict[str, Any]:
         """Recent emails, newest first: ``{"data": [...], "hasMore": bool}``.
 
-        Page with ``before=<last email ID>``. Needs a full-access key.
+        Page with ``before=<last email ID>``, passing the same filters again. Needs a
+        full-access key. Filters combine:
+
+        - ``tag``: ``"name"`` matches any email with a tag of that name, ``"name:value"`` an
+          exact name and value (only the first colon splits).
+        - ``domain_id``: emails sent from one of your sending domains.
+        - ``since`` (inclusive) and ``until`` (exclusive): ``"YYYY-MM-DD"`` (midnight UTC), an
+          ISO 8601 time with ``Z`` or an offset such as ``"2026-11-01T09:00:00+05:30"``, a
+          ``date``, or a ``datetime`` with a time zone (sent in UTC).
+        - ``traffic``: ``"marketing"`` or ``"transactional"``.
         """
         result: Dict[str, Any] = self._client._request(
             "GET",
@@ -189,6 +224,11 @@ class Emails:
                 "search": search,
                 "days": days,
                 "apiKeyId": api_key_id,
+                "tag": tag,
+                "domainId": domain_id,
+                "since": _time_param(since),
+                "until": _time_param(until),
+                "traffic": traffic,
             },
         )
         return result

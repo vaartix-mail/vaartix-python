@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `emails.list()` filters: `tag` (`"name"` or `"name:value"`), `domain_id` (sent as `domainId`),
+  `since` (inclusive) and `until` (exclusive) as `YYYY-MM-DD`, an ISO 8601 time with a zone, a
+  `date` or a time-zone-aware `datetime`, and `traffic` (`"marketing"` or `"transactional"`, typed
+  as `EmailTraffic`). They combine with each other, the existing filters and `before` paging.
+
 ## 0.3.1
 
 - `DelayedEventDetails` and `BounceEventDetails` TypedDicts for the `details` of

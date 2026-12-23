@@ -45,6 +45,9 @@ EmailStatus = Literal[
     "canceled",
 ]
 
+EmailTraffic = Literal["marketing", "transactional"]
+"""The ``traffic`` filter of ``emails.list()``."""
+
 WebhookEventType = Literal[
     "email.sent",
     "email.delivered",
