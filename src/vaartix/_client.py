@@ -10,7 +10,6 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from ._errors import VaartixError
 from ._types import (
-    EmailTraffic,
     SendEmailParams,
     SendEmailResponse,
     Webhook,
@@ -199,7 +198,6 @@ class Emails:
         domain_id: Optional[str] = None,
         since: Union[str, date, datetime, None] = None,
         until: Union[str, date, datetime, None] = None,
-        traffic: Optional[EmailTraffic] = None,
     ) -> Dict[str, Any]:
         """Recent emails, newest first: ``{"data": [...], "hasMore": bool}``.
 
@@ -212,7 +210,6 @@ class Emails:
         - ``since`` (inclusive) and ``until`` (exclusive): ``"YYYY-MM-DD"`` (midnight UTC), an
           ISO 8601 time with ``Z`` or an offset such as ``"2026-11-01T09:00:00+05:30"``, a
           ``date``, or a ``datetime`` with a time zone (sent in UTC).
-        - ``traffic``: ``"marketing"`` or ``"transactional"``.
         """
         result: Dict[str, Any] = self._client._request(
             "GET",
@@ -228,7 +225,6 @@ class Emails:
                 "domainId": domain_id,
                 "since": _time_param(since),
                 "until": _time_param(until),
-                "traffic": traffic,
             },
         )
         return result

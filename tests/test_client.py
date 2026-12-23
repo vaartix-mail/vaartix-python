@@ -110,11 +110,10 @@ def test_list_sends_new_filters_with_api_names_and_encoding():
         domain_id="dom_1",
         since="2026-11-01",
         until="2026-11-02T09:00:00+05:30",
-        traffic="marketing",
     )
     assert t.calls[0]["url"] == (
         "https://api.vaartix.com/emails?tag=plan%3Apro+annual&domainId=dom_1"
-        "&since=2026-11-01&until=2026-11-02T09%3A00%3A00%2B05%3A30&traffic=marketing"
+        "&since=2026-11-01&until=2026-11-02T09%3A00%3A00%2B05%3A30"
     )
 
 
@@ -128,11 +127,10 @@ def test_list_filters_combine_with_paging_and_existing_filters():
         days=7,
         api_key_id="key_1",
         tag="welcome",
-        traffic="transactional",
     )
     assert t.calls[0]["url"] == (
         "https://api.vaartix.com/emails?limit=10&before=em_9&status=delivered&search=priya"
-        "&days=7&apiKeyId=key_1&tag=welcome&traffic=transactional"
+        "&days=7&apiKeyId=key_1&tag=welcome"
     )
 
 

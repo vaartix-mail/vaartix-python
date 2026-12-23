@@ -49,12 +49,10 @@ vaartix.batch.send([email_1, email_2])
 vaartix.emails.get("em_...")
 vaartix.emails.list(status="bounced", days=7)
 
-# Filter the list by tag ("name" or "name:value"), sending domain, date range and traffic type.
+# Filter the list by tag ("name" or "name:value"), sending domain and date range.
 # Page with before=<last email ID>, passing the same filters again.
-page = vaartix.emails.list(tag="plan:pro", since="2026-11-01", traffic="marketing")
-older = vaartix.emails.list(
-    tag="plan:pro", since="2026-11-01", traffic="marketing", before=page["data"][-1]["id"]
-)
+page = vaartix.emails.list(tag="plan:pro", since="2026-11-01")
+older = vaartix.emails.list(tag="plan:pro", since="2026-11-01", before=page["data"][-1]["id"])
 
 # Try it without a domain: test addresses simulate delivery, bounces and complaints.
 vaartix.emails.send(
