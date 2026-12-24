@@ -103,6 +103,73 @@ def test_list_builds_query_and_skips_empty_filters():
     )
 
 
+def test_list_sends_new_filters_with_api_names_and_encoding():
+    t = FakeTransport(body={"data": [], "hasMore": False})
+    client(t).emails.list(
+        tag="plan:pro annual",
+        domain_id="dom_1",
+        since="2026-11-01",
+        until="2026-11-02T09:00:00+05:30",
+    )
+    assert t.calls[0]["url"] == (
+        "https://api.vaartix.com/emails?tag=plan%3Apro+annual&domainId=dom_1"
+        "&since=2026-11-01&until=2026-11-02T09%3A00%3A00%2B05%3A30"
+    )
+
+
+def test_list_filters_combine_with_paging_and_existing_filters():
+    t = FakeTransport(body={"data": [], "hasMore": False})
+    client(t).emails.list(
+        limit=10,
+        before="em_9",
+        status="delivered",
+        search="priya",
+        days=7,
+        api_key_id="key_1",
+        tag="welcome",
+    )
+    assert t.calls[0]["url"] == (
+        "https://api.vaartix.com/emails?limit=10&before=em_9&status=delivered&search=priya"
+        "&days=7&apiKeyId=key_1&tag=welcome"
+    )
+
+
+def test_list_serialises_dates_and_aware_datetimes_in_utc():
+    import datetime as dt
+
+    t = FakeTransport(body={"data": [], "hasMore": False})
+    ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+    client(t).emails.list(
+        since=dt.date(2026, 11, 1),
+        until=dt.datetime(2026, 11, 2, 9, 0, 0, 250000, tzinfo=ist),
+    )
+    assert t.calls[0]["url"] == (
+        "https://api.vaartix.com/emails?since=2026-11-01&until=2026-11-02T03%3A30%3A00.250Z"
+    )
+    client(t).emails.list(since=dt.datetime(2026, 11, 1, 12, tzinfo=dt.timezone.utc))
+    assert t.calls[1]["url"] == "https://api.vaartix.com/emails?since=2026-11-01T12%3A00%3A00Z"
+
+
+def test_list_refuses_datetimes_without_a_time_zone():
+    import datetime as dt
+
+    t = FakeTransport(body={"data": [], "hasMore": False})
+    with pytest.raises(ValueError):
+        client(t).emails.list(since=dt.datetime(2026, 11, 1, 12))
+    assert t.calls == []
+
+
+def test_list_validation_errors_raise_with_the_api_type():
+    t = FakeTransport(
+        status=400, body={"error": {"type": "validation_error", "message": "Bad since"}}
+    )
+    with pytest.raises(VaartixError) as info:
+        client(t).emails.list(since="2026-11-01T09:00")
+    assert info.value.type == "validation_error"
+    assert info.value.status_code == 400
+    assert "since=2026-11-01T09%3A00" in t.calls[0]["url"]
+
+
 def test_ids_are_escaped_in_paths():
     t = FakeTransport(body={"id": "em_1", "status": "canceled"})
     client(t).emails.cancel("em_1/../x")
